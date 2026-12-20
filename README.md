@@ -42,7 +42,7 @@ and a verified zero-residual wipe.
 
 ## Architecture
 
-- **Reasoning core**: Gemma 4, loaded from a dynamically located `/kaggle/input` directory.
+- **Reasoning core**: Gemma 4 E2B IT, loaded at runtime from Kaggle Models with `kagglehub`.
 - **Governance shell**: `02_SourceCode/governance_core.py` (pure Python).
 - **Notebook**: `02_SourceCode/submission_kernel.ipynb` (public Kaggle notebook).
 - **Contract**: step output `{text, done, vram_gb}` -> receipt
@@ -54,7 +54,7 @@ and a verified zero-residual wipe.
 
 ```mermaid
 flowchart TD
-    NB["Kaggle Notebook (Session B)"] --> MD["Dynamic Model Locator (rglob /kaggle/input)"]
+    NB["Kaggle Notebook (Session B)"] --> MD["kagglehub Model Download (Kaggle Models)"]
     MD --> G4["Gemma 4 Reasoning Core (GPU)"]
     G4 --> GC["PHANToM Governance Core"]
     GC --> FZ["50 GB VRAM Fuse"]
@@ -151,7 +151,7 @@ Source files: [01_system_topology.mmd](01_Specs/01_system_topology.mmd) ·
 
 ## How It Works
 
-1. The notebook locates the Gemma 4 model under `/kaggle/input` (no hardcoded path).
+1. The notebook downloads the Gemma 4 model from Kaggle Models with `kagglehub` (no hardcoded path).
 2. For each step, Gemma 4 proposes one short concrete action.
 3. The governance core measures VRAM, scans the output for PII markers, and records the step.
 4. The loop stops on `DONE`, on a violation, or at the step budget.
@@ -161,7 +161,7 @@ Source files: [01_system_topology.mmd](01_Specs/01_system_topology.mmd) ·
 
 ```bash
 # Governance core tests (no GPU, no model required)
-python 03_Tests/test_governance_core.py     # -> 6/6 pass
+python 03_Tests/test_governance_core.py     # -> 8/8 pass
 
 # Local demo
 python 02_SourceCode/governance_core.py
@@ -188,11 +188,11 @@ python 02_SourceCode/governance_core.py
 
 | Check | Result |
 | :--- | :--- |
-| Governance unit tests | 6/6 PASS, 0 fail |
+| Governance unit tests | 8/8 PASS, 0 fail |
 | ZDR residual | 0.0 MB (3 passes verified) |
 | VRAM fuse | trips at injected 60 GB |
 | PII gate | blocks registered markers |
-| Gemma 4 notebook run | pending Kaggle GPU session |
+| Gemma 4 notebook run | executing on Kaggle GPU - [notebook](https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4) |
 
 See [03_Tests/TEST_REPORT.md](03_Tests/TEST_REPORT.md).
 
@@ -207,15 +207,18 @@ See [03_Tests/TEST_REPORT.md](03_Tests/TEST_REPORT.md).
 | Artifact | Link |
 | :--- | :--- |
 | Event (Kaggle) | https://www.kaggle.com/competitions/build-with-gemma-305-code-fest-dec-2026 |
-| Devpost opt-in | Build with Gemma challenge (same submission) |
+| Public fork | https://github.com/jackhu24-ship-it/phantom-gemma-governance |
+| Kaggle notebook | https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4 |
+| Devpost opt-in | Build with Gemma challenge (same submission) - link added at submission |
 | Demo video (YouTube) | pending upload |
-| Public notebook | `02_SourceCode/submission_kernel.ipynb` |
 
 ## Roadmap
 
-- Attach the Gemma 4 model on Kaggle and run the notebook end to end.
-- Record a 3-minute demo video.
-- Submit the Kaggle Writeup and the matching Devpost entry.
+- [x] Re-home the project into a fork of the official starter repo.
+- [x] Rebuild the notebook around Gemma 4 E2B IT from Kaggle Models.
+- [ ] Run the notebook end to end on Kaggle GPU and publish it.
+- [ ] Record the 3-minute demo video.
+- [ ] Submit the Kaggle Writeup and the matching Devpost entry.
 
 ## Credits
 

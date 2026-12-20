@@ -4,8 +4,10 @@ project_title: 'PHANToM Governance Agent - Deterministic Guardrails Around Gemma
 platform: Kaggle + Devpost opt-in
 deadline_et: '2026-12-31 23:45:00 ET'
 session: 'B (virtual, asynchronous)'
-model: 'Gemma 4'
-status: READY_FOR_LOCAL_TESTING
+model: 'Gemma 4 E2B IT (google/gemma-4/transformers/gemma-4-e2b-it)'
+starter_fork: 'https://github.com/jackhu24-ship-it/phantom-gemma-governance'
+notebook: 'https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4'
+status: SUBMISSION_PREP
 solo_compliant: true
 free_entry: true
 required_assets:
@@ -15,7 +17,14 @@ required_assets:
   - demo_video_3min
   - devpost_optin
 verified:
-  governance_tests: '6/6 PASS'
+  governance_tests: '8/8 PASS (local, no GPU)'
   zdr_residual_mb: 0.0
   vram_fuse_gb: 50.0
   damping: 1.35
+  governance_overhead_ms: 0.044
+pending:
+  - kaggle_gpu_execution
+  - demo_video_upload
+  - one_stop_form_registration
+  - kaggle_competition_join
+  - devpost_optin_and_submission
