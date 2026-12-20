@@ -25,5 +25,8 @@
 
 ## Pending
 
-- Demo video upload (YouTube).
 - One-Stop Form registration, Kaggle join, Devpost opt-in and final submissions (Jack).
+
+## Demo video
+
+- https://youtu.be/mlqI1M1G3rc (1440P, 104 s)

@@ -82,4 +82,4 @@ python, gemma, gemma-4, kagglehub, transformers, pytorch, jupyter-notebook, unit
 
 - Repo (fork): https://github.com/jackhu24-ship-it/phantom-gemma-governance
 - Kaggle notebook: https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4
-- Demo video: added after upload
+- Demo video: https://youtu.be/mlqI1M1G3rc

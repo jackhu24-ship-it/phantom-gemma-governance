@@ -210,14 +210,14 @@ See [03_Tests/TEST_REPORT.md](03_Tests/TEST_REPORT.md).
 | Public fork | https://github.com/jackhu24-ship-it/phantom-gemma-governance |
 | Kaggle notebook | https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4 |
 | Devpost opt-in | Build with Gemma challenge (same submission) - link added at submission |
-| Demo video (YouTube) | pending upload |
+| Demo video (YouTube) | https://youtu.be/mlqI1M1G3rc |
 
 ## Roadmap
 
 - [x] Re-home the project into a fork of the official starter repo.
 - [x] Rebuild the notebook around Gemma 4 E2B IT from Kaggle Models.
 - [ ] Run the notebook end to end on Kaggle GPU and publish it.
-- [ ] Record the 3-minute demo video.
+- [x] Record the 3-minute demo video (https://youtu.be/mlqI1M1G3rc).
 - [ ] Submit the Kaggle Writeup and the matching Devpost entry.
 
 ## Credits

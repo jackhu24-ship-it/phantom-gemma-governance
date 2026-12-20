@@ -50,4 +50,4 @@ verified zero-residual wipe.
 - Executed evidence: Gemma 4 E2B IT (5.10B params), peak VRAM 10.21 GB, decision `ALLOW`, residual `0.00 MB`, digest `d1047bbbedcae627`, governance overhead 0.018 ms/run.
 - Tests: `python 03_Tests/test_governance_core.py` -> 8/8 pass
 - Devpost project: link added at submission time
-- Demo video: link added after upload
+- Demo video: https://youtu.be/mlqI1M1G3rc

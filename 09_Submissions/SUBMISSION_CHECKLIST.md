@@ -20,7 +20,7 @@ Official requirements verified from the Kaggle and Devpost pages on 2026-12-20.
 | :---: | :--- | :---: | :--- |
 | 1 | Kaggle Writeup (Session B track) - **must be submitted, not draft** | TODO | Kaggle |
 | 2 | Devpost project submission (same name, team, fork link) | TODO | Devpost |
-| 3 | Demo video (YouTube, <= 3 min) in both submissions | TODO - script ready | 08_Media_Demo |
+| 3 | Demo video (YouTube, <= 3 min) in both submissions | DONE - https://youtu.be/mlqI1M1G3rc | 08_Media_Demo |
 | 4 | Public Kaggle notebook | In progress | https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4 |
 | 5 | README + docs in fork | DONE | GitHub |
 | 6 | Slides PDF (optional but recommended) | TODO | 08_Media_Demo |
@@ -33,7 +33,7 @@ Official requirements verified from the Kaggle and Devpost pages on 2026-12-20.
 - [x] How Gemma is used (model + how it is called)
 - [x] Public fork link + README
 - [ ] Devpost project link (added after Devpost project is created)
-- [ ] Demo video link (added after upload)
+- [x] Demo video link (https://youtu.be/mlqI1M1G3rc)
 
 ## Final go / no-go
 

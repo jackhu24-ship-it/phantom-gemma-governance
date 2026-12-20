@@ -48,4 +48,5 @@ Show the test report and the bench output.
 - [ ] Receipt JSON on screen with residual 0.00 MB and digest
 - [ ] Terminal showing 8/8 tests
 - [ ] Voice-over English, subtitles optional
-- [ ] Upload to YouTube as unlisted/public, <= 3:00, add to Devpost + Kaggle writeup
+- [x] Upload to YouTube as unlisted/public, <= 3:00, add to Devpost + Kaggle writeup
+      -> https://youtu.be/mlqI1M1G3rc
