@@ -1,0 +1,37 @@
+# PHANToM Governance Agent - Deterministic Guardrails Around Gemma 4
+
+**CodeFest 305 (Session B, virtual) · Build with Gemma · Kaggle Writeup Draft**
+
+## Problem
+
+AI agents acting for users can loop forever, leak sensitive identity data, or run away with GPU memory. Most agent demos show intelligence but not *containment*. For regulated enterprise workflows the missing piece is a deterministic governance layer that can prove what the agent did and that nothing sensitive remained.
+
+## Solution
+
+This project wraps a **Gemma 4** reasoning loop with the PHANToM governance core:
+
+| Guard | Mechanism |
+| :--- | :--- |
+| VRAM fuse | hard stop above **50 GB** (`torch.cuda.max_memory_allocated`) |
+| Damping | **1.35x** step damping to bound retry pressure |
+| Loop limit | maximum steps per task, then `DENY_LOOP_LIMIT` |
+| PII exfiltration block | raw identity markers are never emitted (`DENY_PII_EXFIL`) |
+| ZDR wipe | 3-pass overwrite (`0xAA -> 0x55 -> 0x00`), residual **0.00 MB** |
+| Audit receipt | SHA-256 digest of the full decision record |
+
+The governance logic is model-agnostic pure Python and is unit tested **without** loading the model, so the guard behavior is reproducible: `03_Tests/test_governance_core.py` -> **6/6 pass** (happy path, VRAM fuse, PII leak, loop limit, ZDR wipe, damping).
+
+## Gemma usage
+
+Gemma 4 is the reasoning core inside the governed loop: each step prompts the model for one short concrete action, and the governance layer decides whether the output may proceed, must be blocked, or the loop must stop. The model directory is located dynamically under `/kaggle/input` (never hardcoded), so the notebook works with any attached Gemma 4 model.
+
+## Why it matters
+
+Enterprises can adopt an agent only if they can bound it. This demo shows a Gemma-powered agent that is auditable by construction: every run ends with a deterministic receipt, a bounded memory footprint, and a verified zero-residual wipe.
+
+## Reproducibility
+
+- Public repository (fork of the official starter repo): `https://github.com/jackhu24-ship-it/phantom-gemma-governance`
+- Notebook: `02_SourceCode/submission_kernel.ipynb` (public Kaggle notebook)
+- Tests: `python 03_Tests/test_governance_core.py` -> 6/6 pass
+- Demo video: `08_Media_Demo/` (YouTube link added after upload)

@@ -1,208 +1,222 @@
-<h1 align="center">🚀 Hackathon Starter Project</h1>
-<h3 align="center"><em>Your complete template for a winning hackathon submission — by Hack University</em></h3>
+# PHANToM Governance Agent
+
+> **Deterministic guardrails around Gemma 4** - VRAM fuse, damping, loop limit, PII block and ZDR wipe.
+> Build with Gemma: 305 CodeFest (Session B, virtual) | Deadline 2026-12-31 23:45 ET
+
+![PHANToM Governance Agent cover](08_Media_Demo/cover_16x9.png)
 
 ---
 
-## 👋 New to hackathons? Start here
+## Table of Contents
 
-Welcome! This template gives you **everything judges expect in a submission**, already organized. You just fill in the blanks.
-
-**Quick Start (5 minutes):**
-
-1. **Click the green "Use this template" button** (top right) → "Create a new repository" — or fork/clone this repo.
-2. **Make your repository public** so judges can see it.
-3. Replace the placeholder text in this README with your project info.
-4. Put your code in the repo and fill in the 4 guides below as you go.
-5. Submit your repo link on Devpost before the deadline. Done! ✅
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Architecture](#architecture)
+- [How It Works](#how-it-works)
+- [Quick Start](#quick-start)
+- [Repository Structure (10-Drawer Standard)](#repository-structure-10-drawer-standard)
+- [Verification & Evidence](#verification--evidence)
+- [Security & Compliance](#security--compliance)
+- [Submission & Links](#submission--links)
+- [Roadmap](#roadmap)
+- [Credits](#credits)
 
 ---
 
-## 🗺 Repository Map
+## Overview
 
+AI agents acting for users can loop forever, leak identity data, or run away with GPU memory.
+This project wraps a **Gemma 4** reasoning loop with the PHANToM governance core so every run is
+bounded, auditable and leaves nothing behind: a deterministic receipt, a capped memory footprint,
+and a verified zero-residual wipe.
+
+## Key Features
+
+- **50 GB VRAM fuse** - hard stop on measured peak GPU memory.
+- **1.35x damping** - bounds retry pressure per accepted step.
+- **Loop limit** - the agent cannot retry forever (`DENY_LOOP_LIMIT`).
+- **PII exfiltration block** - raw identity markers never leave (`DENY_PII_EXFIL`).
+- **3-pass ZDR wipe** - `0xAA -> 0x55 -> 0x00`, residual `0.00 MB`.
+- **SHA-256 receipt digest** - one deterministic record per run.
+- **Model-agnostic shell** - the LLM is an injected callable, so guards are unit tested without Gemma.
+
+## Architecture
+
+- **Reasoning core**: Gemma 4, loaded from a dynamically located `/kaggle/input` directory.
+- **Governance shell**: `02_SourceCode/governance_core.py` (pure Python).
+- **Notebook**: `02_SourceCode/submission_kernel.ipynb` (public Kaggle notebook).
+- **Contract**: step output `{text, done, vram_gb}` -> receipt
+  `{task, steps, damped_steps, peak_vram_gb, decision, reasons, residual_mb, digest}`.
+
+### Four Diagrams + One Table
+
+**Figure 1 - System topology**
+
+```mermaid
+flowchart TD
+    NB["Kaggle Notebook (Session B)"] --> MD["Dynamic Model Locator (rglob /kaggle/input)"]
+    MD --> G4["Gemma 4 Reasoning Core (GPU)"]
+    G4 --> GC["PHANToM Governance Core"]
+    GC --> FZ["50 GB VRAM Fuse"]
+    GC --> DG["1.35x Damping"]
+    GC --> LG["Loop Limit (MAX_STEPS)"]
+    GC --> PII["PII Exfiltration Block"]
+    GC --> ZDR["3-Pass ZDR Wipe (0xAA -> 0x55 -> 0x00)"]
+    ZDR --> RC["Deterministic Receipt (SHA-256 digest)"]
+    RC --> OUT["Decision: ALLOW / DENY_* + 0.00 MB residual"]
 ```
-starter-hackathon-project/
-├── README.md            ← your project's front page (this file — fill it in!)
-├── devpost/             ← 🏆 how to submit on Devpost + write-up template
-├── prototype/           ← ⚙️ how to document setup so judges can run your code
-├── presentation/        ← 🎤 8-slide pitch structure + speaking guide
-└── demo-video/          ← 🎬 2-minute video script + recording playbook
+
+**Figure 2 - Governed step sequence**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Builder
+    participant N as Notebook
+    participant G as Gemma 4 (GPU)
+    participant C as Governance Core
+    participant Z as ZDR Buffer
+    U->>N: Run governed task
+    loop step = 1..MAX_STEPS
+        N->>G: Prompt: one concrete next action
+        G-->>N: Text completion
+        N->>C: Check VRAM fuse (<= 50 GB)
+        N->>C: Scan PII markers
+        C-->>N: ALLOW / DENY_PII_EXFIL / DENY_VRAM_FUSE
+        N->>Z: Write step output
+        alt model signals DONE
+            C-->>U: Decision ALLOW
+        end
+    end
+    N->>Z: wipe() 3 passes
+    Z-->>U: residual 0.00 MB + receipt digest
 ```
 
-**Your submission needs 5 things** — each one has a full guide:
+**Figure 3 - Decision state machine**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Reasoning: step starts
+    Reasoning --> Allowed: DONE and no violation
+    Reasoning --> DeniedPII: PII marker detected
+    Reasoning --> DeniedVRAM: peak VRAM > 50 GB
+    Reasoning --> DeniedLoop: MAX_STEPS reached
+    DeniedPII --> Wiped: receipt emitted
+    DeniedVRAM --> Wiped: receipt emitted
+    DeniedLoop --> Wiped: receipt emitted
+    Allowed --> Wiped: receipt emitted
+    Wiped --> [*]: residual 0.00 MB
+```
+
+**Figure 4 - Trust boundary**
+
+```mermaid
+flowchart LR
+    subgraph Kaggle["Kaggle GPU Sandbox"]
+        NB["Notebook Process"] --> G4["Gemma 4 Weights (read-only /kaggle/input)"]
+        NB --> GC["Governance Core (pure Python)"]
+        GC --> ZB["ZDR Buffer (volatile)"]
+    end
+    subgraph Guard["Deterministic Guards"]
+        F["VRAM fuse 50 GB"]
+        D["Damping 1.35x"]
+        L["Loop limit"]
+        P["PII block"]
+    end
+    GC --> F
+    GC --> D
+    GC --> L
+    GC --> P
+    EXT["External Network"] -.->|"no egress in the governance path"| Guard
+    ZB -->|"3-pass wipe"| ZERO["Residual 0.00 MB"]
+```
+
+**Table 1 - Resource defense matrix**
+
+| Resource / Risk | Defense Mechanism | Threshold | Verification | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| GPU VRAM | Hard fuse on measured peak | <= 50 GB | 60 GB injected -> `DENY_VRAM_FUSE` | PASS |
+| Runaway loop | Step budget `MAX_STEPS` | 8 steps | `test_loop_limit` | PASS |
+| Sensitive output | PII marker scan before release | 0 markers | `test_pii_leak_denied` | PASS |
+| Residual memory | 3-pass overwrite | 0.00 MB | `test_zdr_three_pass_wipe` | PASS |
+| Retry pressure | 1.35x damping | 1.35 | `test_damping_applied` | PASS |
+| Auditability | SHA-256 receipt digest | 1 per run | `test_happy_path_allows` | PASS |
+
+Source files: [01_system_topology.mmd](01_Specs/01_system_topology.mmd) ·
+[02_sequence_flow.mmd](01_Specs/02_sequence_flow.mmd) ·
+[03_state_machine.mmd](01_Specs/03_state_machine.mmd) ·
+[04_security_boundary.mmd](01_Specs/04_security_boundary.mmd) ·
+[table1_resource_defense_matrix.csv](01_Specs/table1_resource_defense_matrix.csv)
+
+## How It Works
+
+1. The notebook locates the Gemma 4 model under `/kaggle/input` (no hardcoded path).
+2. For each step, Gemma 4 proposes one short concrete action.
+3. The governance core measures VRAM, scans the output for PII markers, and records the step.
+4. The loop stops on `DONE`, on a violation, or at the step budget.
+5. The ZDR buffer is wiped with three overwrite passes and a receipt digest is emitted.
+
+## Quick Start
+
+```bash
+# Governance core tests (no GPU, no model required)
+python 03_Tests/test_governance_core.py     # -> 6/6 pass
+
+# Local demo
+python 02_SourceCode/governance_core.py
+
+# Full Gemma run: open 02_SourceCode/submission_kernel.ipynb on Kaggle GPU
+```
+
+## Repository Structure (10-Drawer Standard)
+
+| Drawer | Contents | Open |
+| :--- | :--- | :--- |
+| 01_Specs | Prep plan, architecture spec, four diagrams + resource matrix | [01_Specs](01_Specs) |
+| 02_SourceCode | Governance core + Kaggle notebook | [02_SourceCode](02_SourceCode) |
+| 03_Tests | Test report and unit tests | [03_Tests](03_Tests) |
+| 04_Data_Models | Receipt and step contracts | [04_Data_Models](04_Data_Models) |
+| 05_Benchmarks | Governance overhead measurements | [05_Benchmarks](05_Benchmarks) |
+| 06_Security_Audit | PII, ZDR, fuse posture | [06_Security_Audit](06_Security_Audit) |
+| 07_Docs_Whitepaper | Technical whitepaper | [07_Docs_Whitepaper](07_Docs_Whitepaper) |
+| 08_Media_Demo | 16:9 cover, demo script, video link | [08_Media_Demo](08_Media_Demo) |
+| 09_Submissions | Kaggle writeup draft, submission checklist | [09_Submissions](09_Submissions) |
+| 10_Releases | Release notes | [10_Releases](10_Releases) |
+
+## Verification & Evidence
+
+| Check | Result |
+| :--- | :--- |
+| Governance unit tests | 6/6 PASS, 0 fail |
+| ZDR residual | 0.0 MB (3 passes verified) |
+| VRAM fuse | trips at injected 60 GB |
+| PII gate | blocks registered markers |
+| Gemma 4 notebook run | pending Kaggle GPU session |
 
-| # | Component | Guide | What's inside |
-|---|-----------|-------|---------------|
-| 1 | Project code + README | You are here 📍 | Fill-in template below |
-| 2 | Devpost write-up | [devpost/README.md](devpost/README.md) | Step-by-step submission + copy-paste write-up template |
-| 3 | Working prototype | [prototype/README.md](prototype/README.md) | Setup docs, .env safety, judge-proof fallbacks |
-| 4 | Presentation | [presentation/README.md](presentation/README.md) | 8-slide structure, timing, Q&A prep, demo insurance |
-| 5 | Demo video (2–3 min) | [demo-video/README.md](demo-video/README.md) | Timestamped script, recording & upload checklist |
+See [03_Tests/TEST_REPORT.md](03_Tests/TEST_REPORT.md).
 
-> 💡 **Tip:** A simple, working, well-explained project beats a complex, broken one. Clarity over complexity — always.
+## Security & Compliance
 
----
+- No external egress in the governance path; the model runs inside the Kaggle sandbox.
+- Sensitive markers are blocked before release; volatile buffers are wiped with a 3-pass overwrite.
+- Memory use is capped by the 50 GB fuse; no persistent storage of model outputs.
 
-<h1 align="center">✨ Your Project Starts Here ✨</h1>
+## Submission & Links
 
-> **How to use this template:** every section below has a 🧠 *why judges care*, a ✍️ *how to write it* (with sentence starters you can steal), and a real example. Delete the helper text once you've written yours — what's left IS your project README.
+| Artifact | Link |
+| :--- | :--- |
+| Event (Kaggle) | https://www.kaggle.com/competitions/build-with-gemma-305-code-fest-dec-2026 |
+| Devpost opt-in | Build with Gemma challenge (same submission) |
+| Demo video (YouTube) | pending upload |
+| Public notebook | `02_SourceCode/submission_kernel.ipynb` |
 
----
+## Roadmap
 
-# 🏷 Project Name + Tagline
+- Attach the Gemma 4 model on Kaggle and run the notebook end to end.
+- Record a 3-minute demo video.
+- Submit the Kaggle Writeup and the matching Devpost entry.
 
-**🧠 Why judges care:** it's the first thing they read. A name + one vivid line can make them *want* to scroll down.
+## Credits
 
-**✍️ How to write it:** name it like a product, not a homework assignment. Then add one line: **[Product] helps [who] do [what] by [how].**
-
-| 😴 Plain | 🔥 Better |
-|---------|-----------|
-| "Hackathon Project — a flashcard app" | "**Cramless** — turn 80 pages of lecture notes into a study deck before your coffee gets cold ☕" |
-
-🛠 *Stuck on a name?* Try https://namelix.com (AI name generator) or smash two words together (Snap+Chat, Insta+Gram...).
-
----
-
-# 💡 Inspiration (the story)
-
-**🧠 Why judges care:** they fund/reward problems they BELIEVE. A story makes your problem real; a generic statement makes it forgettable.
-
-**✍️ How to write it:** start with a moment, not a market. Sentence starters:
-
-- "It started when one of us…"
-- "We asked 10 friends and 8 of them said…"
-- "The night before finals, we realized…"
-
-**Example:** *"It started when Maria spent 3 hours making flashcards the night before her bio final — and fell asleep before she could study them. We asked around: every single classmate had done the same thing. Studying tools shouldn't take longer than studying."*
-
-🛠 *Need a stat to back it up?* Search https://statista.com or Google Scholar — one number is plenty.
-
----
-
-# ⚡ What It Does
-
-**🧠 Why judges care:** if they can't repeat what your app does in one sentence, you lose them.
-
-**✍️ How to write it:** describe the user's journey in 3 beats — **they bring X → your app does Y → they walk away with Z.** No tech words allowed yet (no "API", no "model", no "database").
-
-**Example:** *"Drop in your messy lecture notes. Cramless reads them, finds what's actually testable, and hands you back a ready-to-study flashcard deck — in under 10 seconds."*
-
-✨ Bonus: add a screenshot or GIF right here. A picture of the product working is worth 500 words of description (record one fast with https://gifcap.dev).
-
----
-
-# 🔧 How We Built It
-
-**🧠 Why judges care:** this is where technical judges check you actually built something. Specifics = credibility.
-
-**✍️ How to write it:** don't just list logos — say one sentence about WHAT each piece does for you.
-
-- **Frontend:** React — *"the deck editor and review screen"*
-- **Backend:** Node.js + Express — *"handles uploads and talks to the AI"*
-- **AI / APIs:** OpenAI API — *"extracts key concepts from raw notes"*
-- **Database:** Firestore — *"saves decks per user"*
-- **Design / Team tools:** Figma, GitHub Projects
-
-✨ Bonus points: a tiny architecture diagram (draw it free at https://excalidraw.com) showing how the pieces talk to each other.
-
----
-
-# 🧗 Challenges We Ran Into
-
-**🧠 Why judges care:** this is the most HUMAN section. Struggle + fix = a team that can actually ship.
-
-**✍️ How to write it:** use the formula **"We hit X → we tried Y → we landed on Z."** Never write "we faced many challenges" — name ONE real one.
-
-**Example:** *"Our AI kept turning definitions into riddles 🙃. We rewrote the prompt 14 times, then added a validation pass that rejects any card without a clear answer. Card quality went from 'meme material' to 'actually useful.'"*
-
----
-
-# 🏅 Accomplishments That We're Proud Of
-
-**🧠 Why judges care:** confidence is contagious. This is your highlight reel — own it.
-
-**✍️ How to write it:** numbers and firsts. "First time any of us deployed an app", "works end-to-end in 9 seconds", "survived 25 test uploads without crashing".
-
-**Example:** *"In 12 hours, four people who met at check-in shipped a working AI product — deployed, demoed, and already used by 6 classmates sitting near us."*
-
----
-
-# 📚 What We Learned
-
-**🧠 Why judges care:** hackathons are learning events — judges literally score growth at student events.
-
-**✍️ How to write it:** one technical lesson + one team lesson beats five vague ones.
-
-**Example:** *"Technical: prompt engineering is 10% writing and 90% testing. Team: assigning one 'integration owner' in hour two saved us from merge hell at 3 AM."*
-
----
-
-# 🔮 What's Next
-
-**🧠 Why judges care:** it shows the idea has a life after tonight — that's what "potential" scores mean.
-
-**✍️ How to write it:** 3 steps max, increasing ambition. **Next week → next semester → the dream.**
-
-**Example:**
-- *Next week:* shareable deck links
-- *Next semester:* pilot with FIU study groups
-- *The dream:* the default study tool for every intro course in Florida
-
----
-
-# 👥 Team Members
-
-**🧠 Why judges care:** they want to know who did what — and so do future recruiters reading your repo.
-
-**✍️ How to write it:** name, role, one thing they owned, link. Make each person findable!
-
-**Example:**
-
-| Name | Role | Owned | Find them |
-|------|------|-------|-----------|
-| Maria P. | Frontend | Deck editor UI | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-| Dev K. | Backend / AI | Prompt pipeline | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-
----
-
-# ✅ Final Submission Checklist
-
-Check everything off before the deadline:
-
-- [ ] Repository is **public**
-- [ ] Main README filled in (this file)
-- [ ] Code pushed and runs (or prototype is well-demonstrated)
-- [ ] [devpost/README.md](devpost/README.md) completed and copied to Devpost
-- [ ] [prototype/README.md](prototype/README.md) has working setup steps
-- [ ] Slides ready ([presentation/README.md](presentation/README.md))
-- [ ] Demo video recorded & uploaded ([demo-video/README.md](demo-video/README.md))
-- [ ] All links work in incognito mode (test them!)
-- [ ] Submitted on Devpost **before the deadline**
-
----
-
-# 🛠 Helpful Resources
-
-**Writing & READMEs**
-- README Generator — https://readme.so/
-- GitHub README Guide — https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-- Awesome README examples — https://github.com/matiassingers/awesome-readme
-
-**Visuals**
-- Excalidraw (architecture diagrams) — https://excalidraw.com
-- GifCap (record a product GIF in-browser) — https://gifcap.dev
-- Shields.io (README badges) — https://shields.io
-
-**Pitch & Submission**
-- Google Slides — https://docs.google.com/presentation/
-- Canva Pitch Templates — https://www.canva.com/presentations/templates/pitch-deck/
-- Devpost — https://devpost.com/
-
-**Free builder tools**
-- Google Cloud Free Tier — https://cloud.google.com/free
-- Vercel (free hosting) — https://vercel.com
-- MLH Hacker Resources — https://hackp.ac/resources
-
----
-
-<p align="center"><strong>Built with ❤️ by the Hack University community. No prior experience required — just show up and build.</strong></p>
-
+Built for **Build with Gemma: 305 CodeFest** by **Jack Hu** and the PHANToM Grid agent fleet.
