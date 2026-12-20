@@ -180,7 +180,7 @@ python 02_SourceCode/governance_core.py
 | 05_Benchmarks | Governance overhead measurements | [05_Benchmarks](05_Benchmarks) |
 | 06_Security_Audit | PII, ZDR, fuse posture | [06_Security_Audit](06_Security_Audit) |
 | 07_Docs_Whitepaper | Technical whitepaper | [07_Docs_Whitepaper](07_Docs_Whitepaper) |
-| 08_Media_Demo | 16:9 cover, demo script, video link | [08_Media_Demo](08_Media_Demo) |
+| 08_Media_Demo | 16:9 cover, 8-slide pitch deck (PPTX/PDF), demo script, narrated demo video | [08_Media_Demo](08_Media_Demo) |
 | 09_Submissions | Kaggle writeup draft, submission checklist | [09_Submissions](09_Submissions) |
 | 10_Releases | Release notes | [10_Releases](10_Releases) |
 
