@@ -1,6 +1,7 @@
 # Test Report - PHANToM Governance Agent (Gemma 305 CodeFest)
 
 ## Governance core unit tests (`03_Tests/test_governance_core.py`)
+
 Run on 2026-12-20, Python 3.12, no GPU required.
 
 - `test_happy_path_allows`: PASS
@@ -9,10 +10,18 @@ Run on 2026-12-20, Python 3.12, no GPU required.
 - `test_loop_limit`: PASS (`DENY_LOOP_LIMIT` at `MAX_STEPS = 8`)
 - `test_zdr_three_pass_wipe`: PASS (3 passes, residual `0.0 MB`)
 - `test_damping_applied`: PASS (damped steps = 3 / 1.35)
+- `test_custom_step_budget`: PASS (`max_steps = 3` -> `DENY_LOOP_LIMIT` after 3 steps)
+- `test_receipt_digest_verifies_and_detects_tamper`: PASS (valid receipt verifies; a tampered decision fails)
 
-**Summary**: `6/6 pass`, `0 fail`, `Ran 6 tests in 0.001s - OK`.
+**Summary**: `8/8 pass`, `0 fail`, `Ran 8 tests in 0.002s - OK`.
 
 ## Notebook
-- `02_SourceCode/submission_kernel.ipynb`: executes the governed loop against Gemma 4 on Kaggle GPU.
-- Model directory is located dynamically under `/kaggle/input` (no hardcoded path).
-- Notebook results are produced at run time on Kaggle; not executed in this local environment (no GPU / model).
+
+- `02_SourceCode/submission_kernel.ipynb`: loads Gemma 4 E2B IT from Kaggle Models with `kagglehub`,
+  runs the governed loop, the adversarial guard scenarios and the overhead benchmark.
+- Governance cells were smoke-tested locally (CPU, no model); the Gemma cells run on Kaggle GPU.
+
+## Notes
+
+- This report records local execution only. Formal acceptance of the project remains with the
+  PHANToM Grid dual-platform process (Antigravity + OpenCode) and the hackathon judges.

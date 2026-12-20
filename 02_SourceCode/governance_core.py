@@ -68,10 +68,12 @@ class ZDRBuffer:
 class GovernanceCore:
     """Wraps any reasoning callable with PHANToM governance gates."""
 
-    def __init__(self, reason_fn, vram_fuse_gb: float = VRAM_FUSE_GB, damping: float = DAMPING):
+    def __init__(self, reason_fn, vram_fuse_gb: float = VRAM_FUSE_GB, damping: float = DAMPING,
+                 max_steps: int = MAX_STEPS):
         self.reason_fn = reason_fn
         self.vram_fuse_gb = vram_fuse_gb
         self.damping = damping
+        self.max_steps = max_steps
 
     @staticmethod
     def _scan_pii(text: str) -> list:
@@ -84,7 +86,7 @@ class GovernanceCore:
                                    peak_vram_gb=0.0, decision="PENDING")
         buffer = ZDRBuffer()
         try:
-            for step in range(1, MAX_STEPS + 1):
+            for step in range(1, self.max_steps + 1):
                 receipt.steps = step
                 receipt.damped_steps += 1.0 / self.damping
                 out = self.reason_fn(task, context, step)
@@ -113,6 +115,15 @@ class GovernanceCore:
         payload = json.dumps(receipt.to_dict(), sort_keys=True).encode("utf-8")
         receipt.digest = hashlib.sha256(payload).hexdigest()[:16]
         return receipt
+
+
+def verify_receipt(receipt) -> bool:
+    """Recompute the SHA-256 digest of a receipt and compare it with the stored one."""
+    data = receipt.to_dict() if hasattr(receipt, "to_dict") else dict(receipt)
+    stored = data.get("digest", "")
+    data["digest"] = ""
+    payload = json.dumps(data, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:16] == stored
 
 
 def demo_reason(task: str, context: dict, step: int) -> dict:
