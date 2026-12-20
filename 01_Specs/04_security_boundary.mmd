@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Kaggle["Kaggle GPU Sandbox"]
+        NB["Notebook Process"] --> G4["Gemma 4 Weights (read-only /kaggle/input)"]
+        NB --> GC["Governance Core (pure Python)"]
+        GC --> ZB["ZDR Buffer (volatile)"]
+    end
+    subgraph Guard["Deterministic Guards"]
+        F["VRAM fuse 50 GB"]
+        D["Damping 1.35x"]
+        L["Loop limit"]
+        P["PII block"]
+    end
+    GC --> F
+    GC --> D
+    GC --> L
+    GC --> P
+    EXT["External Network"] -.->|"no egress in the governance path"| Guard
+    ZB -->|"3-pass wipe"| ZERO["Residual 0.00 MB"]

@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant U as Builder
+    participant N as Notebook
+    participant G as Gemma 4 (GPU)
+    participant C as Governance Core
+    participant Z as ZDR Buffer
+    U->>N: Run governed task
+    loop step = 1..MAX_STEPS
+        N->>G: Prompt: one concrete next action
+        G-->>N: Text completion
+        N->>C: Check VRAM fuse (<= 50 GB)
+        N->>C: Scan PII markers
+        C-->>N: ALLOW / DENY_PII_EXFIL / DENY_VRAM_FUSE
+        N->>Z: Write step output
+        alt model signals DONE
+            C-->>U: Decision ALLOW
+        end
+    end
+    N->>Z: wipe() 3 passes
+    Z-->>U: residual 0.00 MB + receipt digest

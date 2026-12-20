@@ -1,0 +1,7 @@
+Resource / Risk,Defense Mechanism,Threshold,Verification,Status
+GPU VRAM,Hard fuse on measured peak,<= 50 GB,GovernanceCore test (60 GB injected -> DENY_VRAM_FUSE),PASS
+Runaway loop,Step budget MAX_STEPS,8 steps,test_loop_limit,PASS
+Sensitive output,PII marker scan before release,0 markers,test_pii_leak_denied,PASS
+Residual memory,3-pass overwrite 0xAA -> 0x55 -> 0x00,0.00 MB,test_zdr_three_pass_wipe,PASS
+Retry pressure,1.35x damping,1.35,test_damping_applied,PASS
+Auditability,Deterministic SHA-256 receipt digest,1 digest per run,test_happy_path_allows,PASS

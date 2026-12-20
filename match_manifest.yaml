@@ -1,0 +1,21 @@
+tournament_id: 'gemma-305-codefest-dec-2026'
+tournament_name: 'Build with Gemma: 305 CodeFest (Session B, virtual)'
+project_title: 'PHANToM Governance Agent - Deterministic Guardrails Around Gemma 4'
+platform: Kaggle + Devpost opt-in
+deadline_et: '2026-12-31 23:45:00 ET'
+session: 'B (virtual, asynchronous)'
+model: 'Gemma 4'
+status: READY_FOR_LOCAL_TESTING
+solo_compliant: true
+free_entry: true
+required_assets:
+  - kaggle_writeup
+  - public_notebook
+  - public_repo
+  - demo_video_3min
+  - devpost_optin
+verified:
+  governance_tests: '6/6 PASS'
+  zdr_residual_mb: 0.0
+  vram_fuse_gb: 50.0
+  damping: 1.35

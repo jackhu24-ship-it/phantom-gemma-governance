@@ -1,0 +1,11 @@
+flowchart TD
+    NB["Kaggle Notebook (Session B)"] --> MD["Dynamic Model Locator (rglob /kaggle/input)"]
+    MD --> G4["Gemma 4 Reasoning Core (GPU)"]
+    G4 --> GC["PHANToM Governance Core"]
+    GC --> FZ["50 GB VRAM Fuse"]
+    GC --> DG["1.35x Damping"]
+    GC --> LG["Loop Limit (MAX_STEPS)"]
+    GC --> PII["PII Exfiltration Block"]
+    GC --> ZDR["3-Pass ZDR Wipe (0xAA -> 0x55 -> 0x00)"]
+    ZDR --> RC["Deterministic Receipt (SHA-256 digest)"]
+    RC --> OUT["Decision: ALLOW / DENY_* + 0.00 MB residual"]

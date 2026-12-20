@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Reasoning: step starts
+    Reasoning --> Allowed: DONE and no violation
+    Reasoning --> DeniedPII: PII marker detected
+    Reasoning --> DeniedVRAM: peak VRAM > 50 GB
+    Reasoning --> DeniedLoop: MAX_STEPS reached
+    DeniedPII --> Wiped: receipt emitted
+    DeniedVRAM --> Wiped: receipt emitted
+    DeniedLoop --> Wiped: receipt emitted
+    Allowed --> Wiped: receipt emitted
+    Wiped --> [*]: residual 0.00 MB
