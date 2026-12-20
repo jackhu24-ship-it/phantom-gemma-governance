@@ -192,7 +192,7 @@ python 02_SourceCode/governance_core.py
 | ZDR residual | 0.0 MB (3 passes verified) |
 | VRAM fuse | trips at injected 60 GB |
 | PII gate | blocks registered markers |
-| Gemma 4 notebook run | executing on Kaggle GPU - [notebook](https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4) |
+| Gemma 4 notebook run | **COMPLETE on Kaggle T4** - 5.10B params, peak 10.21 GB VRAM, `ALLOW`, residual 0.00 MB, digest `d1047bbbedcae627` - [notebook](https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4) |
 
 See [03_Tests/TEST_REPORT.md](03_Tests/TEST_REPORT.md).
 

@@ -62,7 +62,7 @@ Gemma 4 (reasoning core) -> {text, done, vram_gb} -> Governance Core -> receipt 
 | Loop bounded | never-done function stops at the budget |
 | Wipe complete | 3 passes, residual `0.00 MB` on every run |
 | Receipt tamper-evident | valid receipt verifies; edited decision fails |
-| Overhead is negligible | 0.044 ms per governed run (n=500, CPU) |
+| Overhead is negligible | 0.018 ms per governed run on Kaggle T4 (n=500); 0.044 ms local CPU |
 
 The Gemma run itself executes on Kaggle GPU: the notebook loads the model, runs the governed loop,
 the adversarial scenarios and the overhead benchmark, and exports all receipts as JSON evidence.

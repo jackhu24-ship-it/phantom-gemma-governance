@@ -21,14 +21,18 @@
   (tens to hundreds of milliseconds). Containment is effectively free next to inference.
 - The benchmark is a pure-Python upper bound: it includes the full wipe and receipt digest each run.
 
-## GPU-side measurements (Kaggle run)
+## GPU-side measurements (Kaggle run, Tesla T4)
 
 | Metric | Value |
 | :--- | :--- |
-| Peak VRAM after model load | see notebook output (`peak vram after load`) |
-| Governed Gemma run | see notebook cell 3 receipt (`steps`, `peak_vram_gb`, `residual_mb`) |
+| Model | Gemma 4 E2B IT (`Gemma4ForConditionalGeneration`, 5.10B params) |
+| Peak VRAM after model load | **10.21 GB** (T4 has 15.6 GB) |
+| Governed Gemma run | steps 1, damped 0.741, peak 10.227 GB, decision `ALLOW`, residual `0.00 MB`, digest `d1047bbbedcae627` |
+| Governance overhead on Kaggle | **0.018 ms** per governed run (n=500) |
+| Guards behaved as specified | normal ALLOW / vram_spike DENY_VRAM_FUSE / pii_leak DENY_PII_EXFIL / loop_limit DENY_LOOP_LIMIT, all residual `0.00 MB` |
 
-The notebook prints these values on every run; this table is updated from the official Kaggle execution.
+Source: the executed notebook https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4 and
+`governance_receipts.json` in its output.
 
 ## Reproduce
 

@@ -38,7 +38,7 @@ PHANToM Governance Agent wraps a Gemma 4 reasoning loop with six guards:
   callable so every guard is unit tested without a GPU.
 - **Notebook:** `02_SourceCode/submission_kernel.ipynb` - runs the governed Gemma loop, the adversarial
   scenarios, the overhead benchmark, and exports all receipts as JSON.
-- **Evidence:** 8/8 unit tests, 0.044 ms governance overhead per run, `0.00 MB` residual on every run.
+- **Evidence:** 8/8 unit tests, 0.018 ms governance overhead per run on Kaggle T4, `0.00 MB` residual on every run.
 
 ### How Gemma is used
 

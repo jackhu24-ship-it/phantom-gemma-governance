@@ -21,6 +21,16 @@ Run on 2026-12-20, Python 3.12, no GPU required.
   runs the governed loop, the adversarial guard scenarios and the overhead benchmark.
 - Governance cells were smoke-tested locally (CPU, no model); the Gemma cells run on Kaggle GPU.
 
+## Kaggle execution (official run, 2026-12-20)
+
+Kernel `phantomgridai/phantom-governance-agent-gemma-4` version 3 on a Tesla T4 (15.6 GB):
+
+- Model: Gemma 4 E2B IT (`Gemma4ForConditionalGeneration`, **5.10B params**), peak VRAM after load **10.21 GB**.
+- Governed run: decision **ALLOW**, steps 1, damped 0.741, peak VRAM 10.227 GB, residual **0.00 MB**, digest `d1047bbbedcae627`.
+- Adversarial scenarios: `ALLOW` / `DENY_VRAM_FUSE` / `DENY_PII_EXFIL` / `DENY_LOOP_LIMIT` - all residual `0.00 MB`.
+- Governance overhead on Kaggle: **0.018 ms** per governed run (n=500).
+- Executed notebook: https://www.kaggle.com/code/phantomgridai/phantom-governance-agent-gemma-4
+
 ## Notes
 
 - This report records local execution only. Formal acceptance of the project remains with the

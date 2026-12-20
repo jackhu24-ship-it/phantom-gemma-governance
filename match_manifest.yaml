@@ -21,9 +21,9 @@ verified:
   zdr_residual_mb: 0.0
   vram_fuse_gb: 50.0
   damping: 1.35
-  governance_overhead_ms: 0.044
+  governance_overhead_ms: 0.018
+  kaggle_run: 'COMPLETE - T4, Gemma4ForConditionalGeneration 5.10B, peak VRAM 10.21 GB, digest d1047bbbedcae627'
 pending:
-  - kaggle_gpu_execution
   - demo_video_upload
   - one_stop_form_registration
   - kaggle_competition_join
